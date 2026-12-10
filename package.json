@@ -1,0 +1,25 @@
+{
+  "name": "ki-am-tool",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@spotify/basic-pitch": "^1.0.1",
+    "@tensorflow/tfjs": "^3.21.0",
+    "@tonejs/midi": "^2.0.28",
+    "abcjs": "^6.7.3"
+  },
+  "devDependencies": {
+    "vite": "^8.4.2"
+  },
+  "type": "module"
+}

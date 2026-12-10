@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kí âm Tool · Tạo bản kí âm từ file nhạc</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎼</text></svg>" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <h1>🎼 Kí âm Tool</h1>
+      <p class="tagline">Tải lên file nhạc, nhận bản kí âm, nghe nhạc cụ đánh lại và tải về. Mọi xử lý chạy ngay trên máy bạn, không gửi file đi đâu cả.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Bước 1 -->
+    <section class="card" id="step-upload">
+      <h2><span class="step">1</span> Chọn file nhạc</h2>
+      <label class="dropzone" id="dropzone">
+        <input type="file" id="file-input" accept="audio/*,video/*,.mp3,.wav,.ogg,.flac,.m4a,.aac,.webm,.mp4" hidden />
+        <div class="dz-icon">🎵</div>
+        <div class="dz-text"><strong>Kéo thả file vào đây</strong> hoặc bấm để chọn</div>
+        <div class="dz-hint">MP3, WAV, OGG, FLAC, M4A… Kết quả tốt nhất với bản thu một nhạc cụ hoặc giọng hát đơn.</div>
+      </label>
+      <div id="file-info" class="file-info" hidden>
+        <div><strong id="file-name"></strong> <span id="file-duration" class="muted"></span></div>
+        <audio id="original-audio" controls></audio>
+      </div>
+
+      <details class="settings" id="settings">
+        <summary>⚙️ Tùy chỉnh nhận diện và kí âm</summary>
+        <div class="grid">
+          <label>Độ nhạy bắt nốt
+            <input type="range" id="onset" min="0.1" max="0.9" step="0.05" value="0.5" />
+            <small>Thấp hơn = bắt nhiều nốt hơn (dễ nhiễu). <output for="onset"></output></small>
+          </label>
+          <label>Ngưỡng giữ nốt
+            <input type="range" id="frame" min="0.1" max="0.8" step="0.05" value="0.3" />
+            <small>Thấp hơn = nốt ngân dài hơn. <output for="frame"></output></small>
+          </label>
+          <label>Độ dài nốt tối thiểu (ms)
+            <input type="number" id="min-note" min="20" max="500" step="10" value="90" />
+          </label>
+          <label class="check"><input type="checkbox" id="melodia" checked /> Lọc nốt ma (melodia)</label>
+
+          <label>Tempo (BPM)
+            <div class="row"><input type="number" id="bpm" min="30" max="240" placeholder="Tự động" /><button type="button" class="ghost small" id="bpm-auto">Tự động</button></div>
+          </label>
+          <label>Nhịp
+            <select id="timesig">
+              <option value="4/4">4/4</option>
+              <option value="3/4">3/4</option>
+              <option value="2/4">2/4</option>
+              <option value="6/8">6/8</option>
+            </select>
+          </label>
+          <label>Giọng (hóa biểu)
+            <select id="key"><option value="auto">Tự động</option></select>
+          </label>
+          <label>Lượng tử hóa
+            <select id="grid">
+              <option value="1">Móc kép (1/16)</option>
+              <option value="2">Móc đơn (1/8), gọn hơn</option>
+            </select>
+          </label>
+          <label>Điểm chia khóa Sol / khóa Fa
+            <select id="split">
+              <option value="60">Đô giữa (C4)</option>
+              <option value="55">Sol 3 (G3)</option>
+              <option value="0">Chỉ khóa Sol</option>
+              <option value="128">Chỉ khóa Fa</option>
+            </select>
+          </label>
+          <label>Số nốt tối đa trong hợp âm
+            <input type="number" id="max-chord" min="1" max="8" value="4" />
+          </label>
+        </div>
+      </details>
+
+      <div class="actions">
+        <button id="btn-generate" class="primary" disabled>✨ Tạo kí âm</button>
+        <button id="btn-demo" class="ghost" type="button">Thử với giai điệu mẫu</button>
+      </div>
+      <div id="progress" class="progress" hidden>
+        <div class="bar"><div id="progress-fill"></div></div>
+        <div id="progress-text" class="muted"></div>
+      </div>
+      <div id="error" class="error" hidden></div>
+    </section>
+
+    <!-- Bước 2 -->
+    <section class="card" id="step-result" hidden>
+      <h2><span class="step">2</span> Bản kí âm</h2>
+      <div class="meta" id="meta"></div>
+
+      <div class="player">
+        <label class="inline">Nhạc cụ mô phỏng
+          <select id="instrument">
+            <option value="0">Piano</option>
+            <option value="4">Piano điện</option>
+            <option value="24">Guitar (dây nylon)</option>
+            <option value="25">Guitar (dây sắt)</option>
+            <option value="40">Violin</option>
+            <option value="42">Cello</option>
+            <option value="48">Dàn dây</option>
+            <option value="73">Sáo (flute)</option>
+            <option value="75">Sáo trúc (pan flute)</option>
+            <option value="46">Đàn hạc</option>
+            <option value="12">Marimba</option>
+            <option value="10">Hộp nhạc</option>
+            <option value="19">Organ</option>
+            <option value="56">Kèn trumpet</option>
+            <option value="65">Saxophone</option>
+          </select>
+        </label>
+        <div id="synth-controls" class="synth-controls"></div>
+        <p class="muted small">Mẹo: bấm vào một nốt trên bản nhạc để nghe nốt đó. Nghe file gốc ở trên để so sánh.</p>
+      </div>
+
+      <div id="paper" class="paper"></div>
+
+      <details class="abc-editor">
+        <summary>✏️ Sửa bản kí âm (định dạng ABC)</summary>
+        <p class="muted small">Sửa trực tiếp, bản nhạc cập nhật ngay. Cú pháp: <a href="https://abcnotation.com/learn" target="_blank" rel="noopener">abcnotation.com</a>.</p>
+        <textarea id="abc-text" spellcheck="false"></textarea>
+        <div id="abc-warnings" class="muted small"></div>
+      </details>
+    </section>
+
+    <!-- Bước 3 -->
+    <section class="card" id="step-download" hidden>
+      <h2><span class="step">3</span> Tải về</h2>
+      <div class="downloads">
+        <button data-dl="pdf">📄 PDF (in bản nhạc)</button>
+        <button data-dl="svg">🖼️ Ảnh SVG</button>
+        <button data-dl="midi">🎹 MIDI theo kí âm</button>
+        <button data-dl="midi-raw">🎛️ MIDI gốc (đúng thời gian)</button>
+        <button data-dl="wav">🔊 Âm thanh WAV</button>
+        <button data-dl="abc">📝 File ABC</button>
+      </div>
+      <p class="muted small">File MIDI mở được bằng MuseScore, FL Studio, GarageBand… để chỉnh sửa tiếp.</p>
+    </section>
+  </main>
+
+  <footer class="wrap muted small">
+    Nhận diện nốt bằng <a href="https://github.com/spotify/basic-pitch-ts" target="_blank" rel="noopener">Basic Pitch</a> (Spotify, Apache-2.0). Hiển thị và phát nhạc bằng <a href="https://www.abcjs.net" target="_blank" rel="noopener">abcjs</a>.
+  </footer>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
